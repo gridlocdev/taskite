@@ -33,6 +33,7 @@ import {
   type Section,
   type Task,
   type TaskPatch,
+  type DateField,
   type Theme,
   type View,
 } from '@taskite/core';
@@ -247,6 +248,12 @@ export class AppController {
   readonly showCompleted = computed(() => {
     void this.rev.value;
     return this.list.data.settings.showCompleted === true;
+  });
+
+  /** The task editor's due date field: the system's, or one in words (PRD §4.4). */
+  readonly dateField = computed((): DateField => {
+    void this.rev.value;
+    return this.list.data.settings.dateField ?? 'system';
   });
 
   /** A new section named Done gets the Done rules (PRD §6.1). */
@@ -1480,6 +1487,11 @@ export class AppController {
     const on = !this.showCompleted.peek();
     this.list.updateSettings({ showCompleted: on });
     this.say(on ? 'Showing completed tasks.' : 'Hiding completed tasks.');
+  }
+
+  /** Settings: which due date field the task editor shows (PRD §4.4). */
+  setDateField(field: DateField): void {
+    this.list.updateSettings({ dateField: field });
   }
 
   /** Settings: whether a section named Done gets the Done rules (PRD §6.1). */

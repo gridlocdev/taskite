@@ -96,7 +96,14 @@ export interface Settings {
    * On unless it's false; left out of the file until it is first turned off.
    */
   doneRules?: boolean;
+  /**
+   * The task editor's due date field (PRD §4.4): the system's date input, or a typed field that reads and shows
+   * dates in words, with a calendar behind it. The system field unless it's 'words'; left out until changed.
+   */
+  dateField?: DateField;
 }
+
+export type DateField = 'system' | 'words';
 
 export interface AppData {
   version: number;
@@ -232,6 +239,9 @@ export function normalize(raw: unknown, now: number = Date.now()): AppData {
       lastView: normalizeView(settings['lastView']),
       ...('showCompleted' in settings ? { showCompleted: settings['showCompleted'] === true } : {}),
       ...('doneRules' in settings ? { doneRules: settings['doneRules'] !== false } : {}),
+      ...('dateField' in settings
+        ? { dateField: settings['dateField'] === 'words' ? 'words' : 'system' }
+        : {}),
     },
   };
 }

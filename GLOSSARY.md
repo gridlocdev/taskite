@@ -76,7 +76,7 @@ Taskite is a to-do list for one person: **tasks** in **projects**, shown in **vi
 
 **Conflict**: When the **tasks file** changed somewhere else since Taskite last read it, and you had changes of your own. Taskite stops and asks: **Save Mine as a Copy**, **Keep Mine** or **Use Theirs**. _Avoid_: merge, collision, sync error
 
-**Settings**: The choices kept with each **workspace** in its **tasks file**: the theme, whether **views** show **completed** **tasks**, and whether a **section** named Done gets its **automations**. _Avoid_: preferences, options
+**Settings**: The choices kept with each **workspace** in its **tasks file**: the theme, whether **views** show **completed** **tasks**, how the task editor shows a **due date**, and whether a **section** named Done gets its **automations**. _Avoid_: preferences, options
 
 ## Relationships
 

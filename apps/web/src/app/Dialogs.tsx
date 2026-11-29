@@ -13,6 +13,7 @@ import {
   type ProjectColor,
   type Recurrence,
   type TaskPatch,
+  type DateField as DateFieldSetting,
   type Theme,
 } from '@taskite/core';
 import {
@@ -29,6 +30,7 @@ import {
 import { AutomationsDialog } from './Automations.tsx';
 import { Calendar } from './Calendar.tsx';
 import { CommandMenu } from './CommandMenu.tsx';
+import { DateField } from './DateField.tsx';
 import type { AppController } from './controller.ts';
 import { duePreview, editorPatch, parseDueText, type EditorFields } from './forms.ts';
 import { shortcutGroups } from './shortcuts.ts';
@@ -498,16 +500,37 @@ function TaskEditor({ app, id }: { readonly app: AppController; readonly id: str
           )}
           {shows('due') && (
             <div class="tk-extra">
-              <label class="tk-field">
-                <span>Due date</span>
-                <input
-                  type="date"
-                  data-field="due"
-                  value={due}
-                  onInput={(e) => setDue((e.target as HTMLInputElement).value)}
-                  onBlur={saveTyped}
-                />
-              </label>
+              {app.dateField.value === 'words' ? (
+                <div class="tk-field">
+                  <span aria-hidden="true">Due date</span>
+                  <DateField
+                    value={due}
+                    today={app.today.value}
+                    onCommit={(iso) => {
+                      // Through the text fields, as the system field saves, so Undo and emptying work the same.
+                      latest.current = { ...latest.current, due: iso };
+                      setDue(iso);
+                      saveTyped();
+                    }}
+                  />
+                </div>
+              ) : (
+                <label class="tk-field">
+                  <span>Due date</span>
+                  <input
+                    type="date"
+                    data-field="due"
+                    value={due}
+                    onInput={(e) => {
+                      // Kept at once, so leaving the field before the next render saves this date.
+                      const v = (e.target as HTMLInputElement).value;
+                      latest.current = { ...latest.current, due: v };
+                      setDue(v);
+                    }}
+                    onBlur={saveTyped}
+                  />
+                </label>
+              )}
               {remove('due')}
             </div>
           )}
@@ -1003,6 +1026,11 @@ const THEMES: readonly { value: Theme; label: string; icon: string }[] = [
   { value: 'dark', label: 'Dark', icon: 'moon' },
 ];
 
+const DATE_FIELDS: readonly { value: DateFieldSetting; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'words', label: 'In words' },
+];
+
 /** Settings (⌘,): changes apply at once, no Apply button. */
 function SettingsDialog({ app }: { readonly app: AppController }) {
   const theme = app.theme.value;
@@ -1033,6 +1061,26 @@ function SettingsDialog({ app }: { readonly app: AppController }) {
           </label>
         ))}
       </fieldset>
+      <fieldset class="tk-segmented" aria-describedby="tk-date-field-hint">
+        <legend>Due date field</legend>
+        {DATE_FIELDS.map((f) => (
+          <label key={f.value} class={app.dateField.value === f.value ? 'tk-on' : undefined}>
+            <input
+              type="radio"
+              name="date-field"
+              value={f.value}
+              checked={app.dateField.value === f.value}
+              onChange={() => app.setDateField(f.value)}
+            />
+            {f.label}
+          </label>
+        ))}
+      </fieldset>
+      <p id="tk-date-field-hint" class="tk-setting-hint">
+        {app.dateField.value === 'words'
+          ? 'The task editor shows dates as "Tomorrow" or "Fri, Jan 15", takes them typed the way Quick Add does, and has a calendar behind them.'
+          : "The task editor uses your system's date field."}
+      </p>
       <label class="tk-check-field">
         <input
           type="checkbox"

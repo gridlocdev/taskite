@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { addDays, addMonths, firstDayOfWeek, monthGrid, parseISODate } from '@taskite/core';
 import { Icon } from '@taskite/ui';
 
@@ -38,11 +38,15 @@ export function Calendar(props: {
   const [focus, setFocus] = useState(selected ?? today);
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  // Typing a date in the field shows its month.
+  // Typing a date in the field shows its month. Only on a change: on opening, a quick arrow key must not be undone.
+  const shown = useRef(selected);
   useEffect(() => {
+    if (selected === shown.current) return;
+    shown.current = selected;
     if (selected) setFocus(selected);
   }, [selected]);
-  useEffect(() => {
+  // Before paint, so a quick Enter after an arrow picks the day the arrow moved to.
+  useLayoutEffect(() => {
     if (!moved.current) return;
     moved.current = false;
     grid.current?.querySelector<HTMLButtonElement>('[tabindex="0"]')?.focus();

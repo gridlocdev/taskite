@@ -27,7 +27,7 @@ All data is one JSON file, `tasks.json`, written pretty-printed (two-space inden
 
 - **Project**: `id`, `name`, `color` (one of `gray red orange yellow green teal blue purple magenta pink`). The Inbox has id `inbox`, is always present and is listed first. Optional, left out until used: `sections` (`[{ id, name }]` in display order) and `view` (`board`; a list when absent).
 - **Task**: `id` (UUID), `title`, `description`, `projectId`, `parentId` (null, or the id of its parent; subtasks are one level deep), `labels` (strings), `priority` (1 urgent … 4 normal), `due` (`YYYY-MM-DD` or null), `recurrence` (`daily`, `weekdays`, `weekly`, `monthly`, `yearly` or null), `completed`, `completedAt` (epoch ms or null), `createdAt` (epoch ms), `order` (position within its project), `deletedAt` (epoch ms or null), `sectionId` (optional: a section of its project; left out for tasks above the first section, and dropped on reading when it names no section of the task's project), `attachments` (optional, left out when empty: `[{ id, name, size, type }]`, §4.8).
-- **Settings**: `theme` (`auto`, `light`, `dark`), `lastView` (§5.1, or null), and, once set, `showCompleted` (§5.2) and `doneRules` (§6.1).
+- **Settings**: `theme` (`auto`, `light`, `dark`), `lastView` (§5.1, or null), and, once set, `showCompleted` (§5.2), `doneRules` (§6.1) and `dateField` (`system` or `words`, §4.4).
 - **labelColors** (optional): label in lower case → a project colour name. Left out until a label has a colour.
 
 ### §3.2 Reading
@@ -114,6 +114,7 @@ Everything else, with spaces collapsed, is the title.
 - Making an undated task repeat dates it today. Clearing the date of a repeating task stops it repeating.
 - Subtasks: a list with check circles and delete buttons, plus an input that takes Quick Add text (Enter adds). Subtasks can't have subtasks and always live in their parent's project.
 - **Set Due Date…** (D) opens a small dialog: type a date in Quick Add words; the preview shows "Due friday (2026-11-20)", "No due date", or "Not a date I understand yet." Short weekday names (`fri`, `next tue`) work here, though not in Quick Add, where `sun` or `sat` may be words. Buttons: Today, Tomorrow, Next week, No date. Under them, a month calendar: the week starts where the system's locale starts it; today is ringed in the accent colour, the date in the field is filled, and typing a date turns to its month. ‹ › or Page Up/Down change month, arrow keys move a day or a week, and a click or Enter on a day sets it. Clearing the date of a repeating task stops it repeating.
+- **The editor's due date field.** **Settings** chooses how the task editor shows a due date. **System** (the default) is the browser's own date input. **In words** shows the date as the app writes it (Today, Tomorrow, Yesterday, else "Fri, Jan 15", with the year when it isn't this year) and takes a date typed in Quick Add words, with the same preview as Set Due Date; an empty field is no date, and a date it can't read is outlined in red and not saved. Enter or leaving the field saves the date; Esc puts the shown date back and keeps the editor open. A calendar button (or ↓ in the field) opens Set Due Date's month calendar under it, with the keyboard on the date; Enter or a tap on a day sets it and closes the calendar, and Esc closes it without closing the editor. The file has `settings.dateField: 'words'` once chosen.
 - **Priority 1–4** (`1`–`4`) set priority on the chosen tasks.
 - **Move to Project…** (M) opens the command menu filtered to "Move to ". A task's subtasks move with it. A subtask moved without its parent leaves the parent and becomes a task in that project, so this is also how a subtask is promoted (Undo puts it back).
 
@@ -266,7 +267,7 @@ Every action is a command in one catalog, which feeds the keyboard, the command 
   - Text fields keep the system's edit menu (§12).
 - **Keyboard Shortcuts** (`?`, ⌘/) is built from the catalog, grouped, with a filter box, plus the mouse gestures (⌘-click, Shift-click) and Enter/Esc in the composer.
 - **Press a Shortcut…** in that window takes every key before the page does and says what it would run in the task list (`⌘K` runs Command Menu, `G` then `I` runs Go to Inbox, or no command), running nothing: no command runs while it listens, from a key or the menu bar. It has ways out that don't depend on anything else working: Esc is never taken (it stops listening and closes the window as usual), **Stop**, closing the window, 20 s without a key, and an error while looking a key up all let go of the keyboard.
-- **Settings…** (⌘,), for the open workspace (§14): theme (System, Light, Dark), and whether a new section named Done completes tasks moved in and reopens ones moved out (§6.1).
+- **Settings…** (⌘,), for the open workspace (§14): theme (System, Light, Dark), the task editor's due date field (System or In words, §4.4), and whether a new section named Done completes tasks moved in and reopens ones moved out (§6.1).
 - **About Taskite**: name, version, licence (in the app menu on macOS, Help elsewhere).
 
 ## §9 Look and feedback

@@ -87,6 +87,12 @@ describe('the data file', () => {
     expect(data.tasks).toEqual([]);
   });
 
+  it('normalize keeps the date field setting, and reads anything else as the system field', () => {
+    expect(normalize({ settings: { dateField: 'words' } }).settings.dateField).toBe('words');
+    expect(normalize({ settings: { dateField: 'other' } }).settings.dateField).toBe('system');
+    expect(normalize({ settings: {} }).settings.dateField).toBeUndefined();
+  });
+
   it('the last view is kept, and a bad one is dropped', () => {
     const view = (lastView: unknown) => normalize({ settings: { lastView } }).settings.lastView;
     expect(view({ type: 'label', name: 'x' })).toEqual({ type: 'label', name: 'x' });

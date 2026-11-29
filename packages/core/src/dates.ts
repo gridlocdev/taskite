@@ -164,6 +164,22 @@ export function formatDue(iso: string, today: string = todayISO()): string {
   });
 }
 
+/** A date in words for a field that shows it: "Today", "Tomorrow", "Yesterday", else "Fri, Jan 15" (and the year when it isn't this one). */
+export function formatDateWords(iso: string, today: string = todayISO()): string {
+  const diff = diffDays(today, iso);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  const date = parseISODate(iso);
+  const sameYear = date.getFullYear() === parseISODate(today).getFullYear();
+  return date.toLocaleDateString(undefined, {
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    ...(sameYear ? {} : { year: 'numeric' }),
+  });
+}
+
 /** A longer label for section headings: "Today · Fri Oct 9". */
 export function formatDayHeading(iso: string, today: string = todayISO()): string {
   const full = parseISODate(iso).toLocaleDateString(undefined, {

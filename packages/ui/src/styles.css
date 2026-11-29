@@ -1351,6 +1351,30 @@ fieldset {
 .tk-palette li[aria-selected='true'] {
   background: var(--tk-chosen);
 }
+/* The task editor's due date in words (PRD §4.4): the field and its calendar button, the calendar under them. */
+.tk-date-field-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tk-date-field-row input {
+  flex: 1;
+  min-width: 0;
+}
+/* The calendar needs the editor's whole width (half of it is too narrow on a phone). */
+.tk-extra:has(.tk-date-field-calendar) {
+  grid-column: 1 / -1;
+}
+.tk-setting-hint {
+  margin: -6px 0 12px;
+  color: var(--tk-text-3);
+  font-size: 12px;
+}
+.tk-date-field-calendar {
+  max-width: 320px;
+  margin-top: 6px;
+}
+
 /* A command that can't run: dimmed, but the reason in place of its group stays readable. */
 .tk-palette li.tk-disabled .tk-palette-title,
 .tk-palette li.tk-disabled kbd {

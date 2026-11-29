@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { DATA, expect, fileTask, openApp, test } from './fixtures.ts';
+import { DATA, expect, fileTask, openApp, runCommand, test } from './fixtures.ts';
 
 test.describe('Working on tasks', () => {
   test.beforeEach(async ({ seed, page }) => {
@@ -124,6 +124,77 @@ test.describe('Working on tasks', () => {
     await expect(
       page.getByRole('option', { name: /Water the plants/ }).getByTitle('3 attachments'),
     ).toHaveText('3');
+  });
+
+  test('both due date fields set the same date, and the choice in Settings stays after a reload', async ({
+    page,
+  }) => {
+    const openEditor = async () => {
+      await page.getByRole('option', { name: /Water the plants/ }).click();
+      await page.keyboard.press('ControlOrMeta+Enter');
+      return page.getByRole('dialog', { name: 'Task' });
+    };
+    // The system field, the default.
+    let editor = await openEditor();
+    await editor.locator('input[type=date]').fill('2027-01-22');
+    await editor.getByRole('textbox', { name: 'Task name' }).focus();
+    await expect.poll(() => fileTask('Water the plants')?.due).toBe('2027-01-22');
+    await page.keyboard.press('Escape');
+    await expect(editor).toHaveCount(0);
+
+    // In words: shows the date the app's way, and reads it typed the way Quick Add does.
+    await runCommand(page, 'Settings…');
+    await page.getByRole('dialog', { name: 'Settings' }).getByText('In words').click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
+    await openApp(page);
+    await expect(page.getByRole('searchbox', { name: 'Search tasks' })).toBeVisible();
+    await runCommand(page, 'Settings…');
+    await expect(page.getByRole('radio', { name: 'In words' })).toBeChecked();
+    await page.keyboard.press('Escape');
+
+    // The task is no longer due today: open it from its project.
+    await runCommand(page, 'Go to Home');
+    editor = await openEditor();
+    const field = editor.getByRole('textbox', { name: 'Due date' });
+    await expect(field).toHaveValue(/Fri.*Jan.*22/);
+    await field.fill('tomorrow');
+    await expect(editor.getByText('Due tomorrow (2027-01-16)')).toBeVisible();
+    await field.press('Enter');
+    await expect.poll(() => fileTask('Water the plants')?.due).toBe('2027-01-16');
+    await expect(field).toHaveValue('Tomorrow');
+    // The same date as the system field set, typed.
+    await field.fill('jan 22');
+    await field.press('Enter');
+    await expect.poll(() => fileTask('Water the plants')?.due).toBe('2027-01-22');
+    // Text that isn't a date says so and saves nothing.
+    await field.fill('soonish');
+    await field.press('Enter');
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(editor.getByText('Not a date I understand yet.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveValue(/Fri.*Jan.*22/);
+    await expect(editor).toBeVisible();
+
+    // The calendar, from the keyboard: ↓ opens it on the date, → moves a day, Enter picks it.
+    await field.press('ArrowDown');
+    const day = editor.getByRole('gridcell', { name: /January 22, 2027/ });
+    await expect(day).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(editor.getByRole('gridcell', { name: /January 23, 2027/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => fileTask('Water the plants')?.due).toBe('2027-01-23');
+    await expect(field).toBeFocused();
+    await expect(editor.getByRole('grid')).toHaveCount(0);
+    // And by pointer (a tap on a phone): the button, then a day.
+    await editor.getByRole('button', { name: 'Show calendar' }).click();
+    await editor.getByRole('gridcell', { name: /January 25, 2027/ }).click();
+    await expect.poll(() => fileTask('Water the plants')?.due).toBe('2027-01-25');
+    // Esc closes the calendar, not the editor.
+    await editor.getByRole('button', { name: 'Show calendar' }).click();
+    await page.keyboard.press('Escape');
+    await expect(editor.getByRole('grid')).toHaveCount(0);
+    await expect(editor).toBeVisible();
   });
 
   test('the editor adds a field from its button and focuses it; taking the value away brings the button back', async ({

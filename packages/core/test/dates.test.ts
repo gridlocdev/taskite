@@ -6,6 +6,7 @@ import {
   addDays,
   addMonths,
   diffDays,
+  formatDateWords,
   formatDue,
   isISODate,
   nextOccurrence,
@@ -79,5 +80,20 @@ describe('dates', () => {
     expect(grid[0]).toBe('2026-02-23');
     expect(grid[6]).toBe('2026-03-01');
     expect(monthGrid('2026-03-17', 0)[0]).toBe('2026-03-01');
+  });
+});
+
+describe('formatDateWords', () => {
+  it('says today, tomorrow and yesterday, then the weekday and date, with the year only when it differs', () => {
+    const today = '2026-01-15';
+    expect(formatDateWords('2026-01-15', today)).toBe('Today');
+    expect(formatDateWords('2026-01-16', today)).toBe('Tomorrow');
+    expect(formatDateWords('2026-01-14', today)).toBe('Yesterday');
+    const later = formatDateWords('2026-01-20', today);
+    expect(later).toMatch(/Tue/);
+    expect(later).toMatch(/Jan/);
+    expect(later).toMatch(/20/);
+    expect(later).not.toMatch(/2026/);
+    expect(formatDateWords('2027-01-20', today)).toMatch(/2027/);
   });
 });
