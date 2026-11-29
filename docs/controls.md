@@ -32,23 +32,23 @@ In a browser tab, the browser keeps **⌘N** and **⇧⌘N** (**Ctrl+N** and **C
 
 ## Working on the chosen tasks
 
-|                                     | macOS                      | Windows / Linux                |
-| ----------------------------------- | -------------------------- | ------------------------------ |
-| Complete, or reopen if already done | **␣**                      | **Space**                      |
-| Rename (one task, in its row)       | **↩**                      | **Enter**                      |
-| Edit (one task, in the task editor) | **⌘↩**                     | **Ctrl+Enter**                 |
-| Save and close the task editor      | **⌘↩**                     | **Ctrl+Enter**                 |
-| Set due date                        | **D**                      | **D**                          |
-| Copy as a Markdown task list        | **⌘C**                     | **Ctrl+C**                     |
-| Priority 1 to 4                     | **1**, **2**, **3**, **4** | **1**, **2**, **3**, **4**     |
-| Move to a project                   | **M**                      | **M**                          |
-| Move up / down in the project       | **⌥↑** / **⌥↓**            | **Alt+Up** / **Alt+Down**      |
-| Move to the previous / next section | **⌥←** / **⌥→**            | **Alt+Left** / **Alt+Right**   |
-| Move to the Trash                   | **⌫** or **⌦**             | **Backspace** or **Delete**    |
-| Restore (in the Trash)              | **R**                      | **R**                          |
-| Delete forever (in the Trash)       | **⌫** or **⌦**             | **Backspace** or **Delete**    |
-| Undo                                | **⌘Z**                     | **Ctrl+Z**                     |
-| Redo                                | **⇧⌘Z** or **⌘Y**          | **Ctrl+Shift+Z** or **Ctrl+Y** |
+|  | macOS | Windows / Linux |
+| --- | --- | --- |
+| Complete, or reopen if already done | **␣** | **Space** |
+| Rename (one task, in its row) | **↩** | **Enter** |
+| Edit (one task, in the task editor) | **⌘↩** | **Ctrl+Enter** |
+| Save and close the task editor or another dialog | **⌘↩** | **Ctrl+Enter** |
+| Set due date | **D** | **D** |
+| Copy as a Markdown task list | **⌘C** | **Ctrl+C** |
+| Priority 1 to 4 | **1**, **2**, **3**, **4** | **1**, **2**, **3**, **4** |
+| Move to a project | **M** | **M** |
+| Move up / down in the project | **⌥↑** / **⌥↓** | **Alt+Up** / **Alt+Down** |
+| Move to the previous / next section | **⌥←** / **⌥→** | **Alt+Left** / **Alt+Right** |
+| Move to the Trash | **⌫** or **⌦** | **Backspace** or **Delete** |
+| Restore (in the Trash) | **R** | **R** |
+| Delete forever (in the Trash) | **⌫** or **⌦** | **Backspace** or **Delete** |
+| Undo | **⌘Z** | **Ctrl+Z** |
+| Redo | **⇧⌘Z** or **⌘Y** | **Ctrl+Shift+Z** or **Ctrl+Y** |
 
 ## Going places
 

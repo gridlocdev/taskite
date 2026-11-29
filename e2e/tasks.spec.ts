@@ -28,6 +28,40 @@ test.describe('Working on tasks', () => {
     }
   });
 
+  test('⌘Enter saves and closes a dialog from any field, Enter still types a newline, and a bad form stays open', async ({
+    page,
+  }) => {
+    // The task editor, from its description: Enter is a newline there, ⌘Enter is Done.
+    await page.getByRole('option', { name: /Water the plants/ }).click();
+    await page.keyboard.press('ControlOrMeta+Enter');
+    const editor = page.getByRole('dialog', { name: 'Task' });
+    const description = editor.getByPlaceholder('Description');
+    await description.fill('Fern');
+    await description.press('Enter');
+    await description.pressSequentially('Cactus');
+    await description.press('ControlOrMeta+Enter');
+    await expect(editor).toBeHidden();
+    await expect.poll(() => fileTask('Water the plants')?.description).toBe('Fern\nCactus');
+
+    // A text field: an empty name shows its error and keeps the dialog open; a name saves it.
+    await runCommand(page, 'New Project…');
+    const dialog = page.getByRole('dialog', { name: 'New project' });
+    const name = dialog.getByRole('textbox', { name: 'Name' });
+    await name.press('ControlOrMeta+Enter');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('status')).not.toBeEmpty();
+    await name.fill('Garden');
+    await name.press('ControlOrMeta+Enter');
+    await expect(dialog).toBeHidden();
+    await expect(page.getByRole('heading', { name: /Garden/ })).toBeVisible();
+
+    // Settings saves as you go: ⌘Enter on a choice is Done.
+    await runCommand(page, 'Settings…');
+    const settings = page.getByRole('dialog', { name: 'Settings' });
+    await settings.getByRole('checkbox').press('ControlOrMeta+Enter');
+    await expect(settings).toBeHidden();
+  });
+
   test('completing a task with its circle saves it as done', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Complete "Water the plants"' }).click();
     await expect.poll(() => fileTask('Water the plants')?.completed).toBe(true);

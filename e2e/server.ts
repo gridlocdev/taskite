@@ -34,6 +34,7 @@ export function seedData(fixture: string): void {
 }
 
 export interface FileTask {
+  description?: string;
   title: string;
   projectId: string;
   sectionId: string | null;

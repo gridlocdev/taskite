@@ -1038,6 +1038,7 @@ function SettingsDialog({ app }: { readonly app: AppController }) {
     <Dialog
       title="Settings"
       onClose={() => app.close()}
+      onSubmit={() => app.close()}
       actions={
         <button type="button" class="tk-button tk-button-primary" onClick={() => app.close()}>
           Done
