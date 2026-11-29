@@ -739,7 +739,6 @@ kbd {
   left: 0;
   right: 0;
   height: 2px;
-  border-radius: 1px;
   background: var(--tk-accent);
   pointer-events: none;
 }
@@ -1352,7 +1351,9 @@ fieldset {
 .tk-palette li[aria-selected='true'] {
   background: var(--tk-chosen);
 }
-.tk-palette li.tk-disabled {
+/* A command that can't run: dimmed, but the reason in place of its group stays readable. */
+.tk-palette li.tk-disabled .tk-palette-title,
+.tk-palette li.tk-disabled kbd {
   opacity: 0.45;
 }
 .tk-palette-title {
@@ -2145,6 +2146,7 @@ fieldset {
 .tk-rule-line input.tk-rule-days {
   width: 72px;
 }
+.tk-field input[aria-invalid='true'],
 .tk-rule-line input[aria-invalid='true'] {
   border-color: var(--tk-danger);
 }
