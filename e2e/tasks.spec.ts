@@ -7,6 +7,27 @@ test.describe('Working on tasks', () => {
     await openApp(page);
   });
 
+  test('the editor dropdowns draw their own chevron, with room for it, in light and dark', async ({
+    page,
+  }) => {
+    await page.getByRole('option', { name: /Water the plants/ }).click();
+    await page.keyboard.press('ControlOrMeta+Enter');
+    const project = page.getByRole('dialog', { name: 'Task' }).getByRole('combobox', { name: 'Project' });
+    const look = () =>
+      project.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return { appearance: s.appearance, padRight: parseFloat(s.paddingRight), image: s.backgroundImage };
+      });
+    for (const scheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      const { appearance, padRight, image } = await look();
+      expect(appearance).toBe('none');
+      // The chevron is 14px wide, 10px in from the edge: the text must stop before it.
+      expect(padRight).toBeGreaterThanOrEqual(10 + 14);
+      expect(image).toContain('svg');
+    }
+  });
+
   test('completing a task with its circle saves it as done', async ({ page }) => {
     await page.getByRole('checkbox', { name: 'Complete "Water the plants"' }).click();
     await expect.poll(() => fileTask('Water the plants')?.completed).toBe(true);
