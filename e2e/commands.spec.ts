@@ -1,4 +1,5 @@
-import { expect, openApp, runCommand, test } from './fixtures.ts';
+import { commandMenu, expect, openApp, runCommand, test } from './fixtures.ts';
+import { readTasks } from './server.ts';
 
 test.describe('Commands and shortcuts', () => {
   test.beforeEach(async ({ seed, page }) => {
@@ -104,5 +105,26 @@ test.describe('Commands and shortcuts', () => {
     await page.keyboard.press('KeyG');
     await page.keyboard.press('KeyI');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inbox');
+  });
+
+  test('⌘P opens the command menu and ⇧⌘N opens New project', async ({ page }) => {
+    await page.keyboard.press('ControlOrMeta+KeyP');
+    await expect(commandMenu(page).getByRole('combobox')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(commandMenu(page)).toBeHidden();
+    await page.keyboard.press('ControlOrMeta+Shift+KeyN');
+    await expect(page.getByRole('dialog', { name: 'New project' })).toBeVisible();
+  });
+
+  test('⌘Enter in a delete confirmation does not delete: the keyboard starts on Cancel', async ({ page }) => {
+    await runCommand(page, 'Go to Work');
+    await runCommand(page, 'Delete Project');
+    const confirm = page.getByRole('dialog', { name: 'Delete "Work"?' });
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+Enter');
+    await expect(confirm).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(confirm).toBeHidden();
+    expect(readTasks().projects.map((p) => p.name)).toContain('Work');
   });
 });

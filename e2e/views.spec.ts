@@ -150,6 +150,8 @@ test.describe('Views', () => {
     await expect(plan).toBeFocused();
     await page.keyboard.press('Alt+Shift+ArrowLeft');
     await expect(draft).toBeFocused();
+    await page.keyboard.press('Alt+Shift+ArrowRight');
+    await expect(plan).toBeFocused();
 
     // Go to Section… in an empty column opens the add-task row there.
     await page.keyboard.press('g');
