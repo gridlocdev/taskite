@@ -17,6 +17,16 @@ test.describe('Commands and shortcuts', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Backspace with nothing to delete stays in the app', async ({ page }) => {
+    const home = page.url();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Backspace');
+    await page.getByRole('button', { name: /^Home/ }).click();
+    await page.keyboard.press('Backspace');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Home');
+    expect(page.url()).toBe(home);
+  });
+
   test('the command menu jumps to a project', async ({ page }) => {
     await runCommand(page, 'Go to Work');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work');

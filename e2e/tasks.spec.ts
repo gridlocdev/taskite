@@ -387,6 +387,30 @@ test.describe('Working on tasks', () => {
     );
   });
 
+  test('the Copy command asks the browser for a copy, and the browser lets it', async ({ page }) => {
+    // The copy event stops here and the other way to the clipboard is closed, so the real one is never touched.
+    await page.evaluate(() => {
+      const w = window as Window & { copies?: number };
+      w.copies = 0;
+      const caught = (e: Event) => {
+        w.copies!++;
+        e.stopImmediatePropagation();
+      };
+      document.addEventListener('copy', caught, true);
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject() } });
+    });
+    // Edit › Copy in the menu bar is dimmed when this is false.
+    const enabled = () => page.evaluate(() => document.queryCommandEnabled('copy'));
+    await page.getByRole('option', { name: /Water the plants/ }).click();
+    expect(await enabled(), 'with a task chosen').toBe(true);
+    await page.getByRole('searchbox', { name: 'Search tasks' }).click();
+    expect(await enabled(), 'in an empty field').toBe(false);
+    await page.getByRole('option', { name: /Water the plants/ }).click();
+    await page.keyboard.press('Shift+F10');
+    await page.getByRole('menuitem', { name: /^Copy/ }).click();
+    expect(await page.evaluate(() => (window as Window & { copies?: number }).copies)).toBe(1);
+  });
+
   test('dragging several chosen tasks carries them as one stack that counts them', async ({ page }) => {
     await page.getByRole('button', { name: /^Work/ }).click();
     await expect(page.locator('.tk-view-header .tk-crumb')).toHaveText('Projects');

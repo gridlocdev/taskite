@@ -219,7 +219,7 @@ export function ContextMenu({
                   tabIndex={pid === active ? 0 : -1}
                   class={`tk-menu-flag tk-p${PRIORITY.exec(pid)![1]}${pid === active ? ' tk-active' : ''}`}
                   aria-label={catalog.get(pid)!.title}
-                  onPointerDown={(e) => e.preventDefault()}
+                  onMouseDown={(e) => e.preventDefault()}
                   onClick={(e) => choose(pid, e)}
                 >
                   <Icon name="flag" />P{PRIORITY.exec(pid)![1]}
@@ -239,7 +239,7 @@ export function ContextMenu({
             data-key={id}
             tabIndex={id === active ? 0 : -1}
             class={`tk-menu-item${c.danger ? ' tk-danger' : ''}${p ? ` tk-p${p}` : ''}${id === active ? ' tk-active' : ''}`}
-            onPointerDown={(e) => e.preventDefault()}
+            onMouseDown={(e) => e.preventDefault()}
             onPointerMove={() => id !== active && move(id)}
             onClick={(e) => choose(id, e)}
           >
@@ -286,7 +286,7 @@ function WorkspaceItems({
           data-key={`workspace:${w.id}`}
           tabIndex={`workspace:${w.id}` === active ? 0 : -1}
           class={`tk-menu-item${`workspace:${w.id}` === active ? ' tk-active' : ''}`}
-          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
           onPointerMove={() => `workspace:${w.id}` !== active && move(`workspace:${w.id}`)}
           onClick={(e) => {
             if (e.detail !== 0 && !pressed.current) return;

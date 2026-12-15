@@ -321,8 +321,12 @@ function TaskEditor({ app, id }: { readonly app: AppController; readonly id: str
     };
   }, [app]);
   const rev = app.rev.value;
+  const drawn = useRef(rev);
   // A change from elsewhere shows in the fields nobody has typed in.
   useEffect(() => {
+    // Nothing has changed yet when the editor opens, and the first letters may be typed before this runs.
+    if (drawn.current === rev) return;
+    drawn.current = rev;
     const t = app.list.getTask(id);
     if (!t) return;
     const fresh: EditorFields = {

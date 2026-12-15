@@ -183,12 +183,18 @@ fuzz runs="500":
 e2e *args: build-web
     pnpm exec playwright test -c e2e/playwright.config.ts --project=web "$@"
 
+# The same scenarios on WebKit, the engine of Safari and the iOS app.
+[group('quality')]
+[positional-arguments]
+e2e-webkit *args: build-web
+    pnpm exec playwright test -c e2e/playwright.config.ts --project=webkit "$@"
+
 # Accept the current screenshots as the new baseline (macOS; look at the diff in .e2e-results first).
 # Arguments filter the tests, as for `just e2e`: `just e2e-update look`.
 [group('quality')]
 [positional-arguments]
 e2e-update *args: build-web
-    pnpm exec playwright test -c e2e/playwright.config.ts --project=web --update-snapshots=changed "$@"
+    pnpm exec playwright test -c e2e/playwright.config.ts --project=web --project=webkit --update-snapshots=changed "$@"
 
 # Drive the app headlessly for a quick look: just drive cmd:"Go to Inbox" key:KeyQ type:"Buy milk" shot:after aria
 [group('quality')]

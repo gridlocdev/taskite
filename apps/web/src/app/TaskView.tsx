@@ -370,7 +370,7 @@ function Composer({ app, slot }: { readonly app: AppController; readonly slot: s
           class="tk-composer-add"
           aria-label="Add"
           // Keeps the keyboard up: the field doesn't lose focus to the button.
-          onPointerDown={(e) => e.preventDefault()}
+          onMouseDown={(e) => e.preventDefault()}
           onClick={submit}
         >
           <Icon name="check" />

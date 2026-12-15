@@ -16,6 +16,7 @@ import { App } from './app/App.tsx';
 import { buildCommands } from './app/commands.ts';
 import { AppController } from './app/controller.ts';
 import { TokenPrompt } from './app/Dialogs.tsx';
+import { focusableButtons } from './app/controlFocus.ts';
 import { nativeBridge } from './app/native.ts';
 import { SWITCH_TO, menuSender, nativeMenu, watchMenuInputs } from './app/nativeMenu.ts';
 import { followKeyboard } from './app/keyboard.ts';
@@ -72,6 +73,7 @@ async function start(): Promise<void> {
     workspaceMemory: memory,
   });
   const catalog = buildCommands(app);
+  focusableButtons();
   // The phone layout sizes itself to the part of the screen the on-screen keyboard leaves (PRD §5.5).
   followKeyboard();
   render(<App app={app} catalog={catalog} />, root);

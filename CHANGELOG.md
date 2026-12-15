@@ -22,6 +22,14 @@
 - **You can always see where the keyboard is.** The task you're on has a ring of the theme's own colour (or its tint, when it's the only one chosen), menus mark the item you're on, and the browser's own focus outline is gone. After a click, a menu, a dialog or a command, the keyboard is back on the task you see marked.
 - **Safer desktop app.** The packaged app can no longer be started as plain Node or with Node's debugging options, so other programs can't use it to run their own code, and it loads its code only from its own archive, after checking the archive hasn't been changed.
 
+### Bugs fixed
+
+- **Safari: the keyboard reaches every button.** Tab stops on buttons such as Add task, and a button you click has the keyboard, as in other browsers.
+- **Safari: Backspace with no task chosen stays in Taskite** instead of going back a page.
+- **Safari on a touch screen: the ✓ in the new-task box and the items in a task's menu respond to a tap.**
+- **Safari: Edit › Copy works on chosen tasks** and isn't dimmed.
+- **Letters typed the moment a task opens, and keys pressed the moment Taskite starts, are no longer lost.**
+
 ## 1.0.0
 
 ### Before you update

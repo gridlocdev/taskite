@@ -1,11 +1,11 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect } from 'preact/hooks';
 import { every, type CommandCatalog, type KeyFocus } from '@taskite/ui';
 import { ContextMenu } from './ContextMenu.tsx';
 import type { AppController } from './controller.ts';
 import { Dialogs } from './Dialogs.tsx';
 import { keyboardUp } from './keyboard.ts';
 import { Sidebar } from './Sidebar.tsx';
-import { onCopy } from './clipboard.ts';
+import { onBeforeCopy, onCopy } from './clipboard.ts';
 import { StatusBar } from './StatusBar.tsx';
 import { AddButton, TabBar } from './TabBar.tsx';
 import { TaskView } from './TaskView.tsx';
@@ -21,6 +21,9 @@ export function keyFocus(el: Element | null): KeyFocus {
   return 'control';
 }
 
+/** Where Backspace edits something. */
+const TYPED_IN = 'input:not([type=checkbox], [type=radio]), textarea, [contenteditable]';
+
 export function App({ app, catalog }: { readonly app: AppController; readonly catalog: CommandCatalog }) {
   const theme = app.theme.value;
   useEffect(() => {
@@ -29,9 +32,12 @@ export function App({ app, catalog }: { readonly app: AppController; readonly ca
     else root.dataset.theme = theme;
   }, [theme]);
 
-  useEffect(() => {
+  // Before the first paint, so no key is lost once the app shows.
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
+      // With nothing to delete, WebKit would take Backspace as Back and leave the app.
+      if (e.key === 'Backspace' && !(e.target as Element).closest(TYPED_IN)) e.preventDefault();
       const result = catalog.forEvent(e, keyFocus(document.activeElement));
       if (!result) return;
       if (result.kind === 'wait') {
@@ -46,6 +52,8 @@ export function App({ app, catalog }: { readonly app: AppController; readonly ca
     addEventListener('keydown', onKey);
     const copy = (e: ClipboardEvent) => onCopy(app, e);
     addEventListener('copy', copy);
+    const beforeCopy = (e: Event) => onBeforeCopy(app, e);
+    addEventListener('beforecopy', beforeCopy);
     // Midnight: Today, Upcoming and the due dates move on.
     const stopClock = every(30_000, () => app.tick());
     const wake = () => app.tick();
@@ -53,6 +61,7 @@ export function App({ app, catalog }: { readonly app: AppController; readonly ca
     return () => {
       removeEventListener('keydown', onKey);
       removeEventListener('copy', copy);
+      removeEventListener('beforecopy', beforeCopy);
       removeEventListener('focus', wake);
       stopClock();
     };

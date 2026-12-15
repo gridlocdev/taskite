@@ -1,14 +1,40 @@
 // A phone: the tab bar, Browse, the Add button, and a finger's taps, long presses and swipes (PRD §5.5).
-// Touches go through Chromium's own touch input, so the page sees the same pointer events a phone sends.
+// In Chromium touches go through its own touch input, so the page sees the same pointer events a phone sends.
+// Playwright can only tap in WebKit, so there a drag or a long press is made of the pointer events themselves.
 import type { Locator, Page } from '@playwright/test';
 import { expect, fileTask, openApp, test } from './fixtures.ts';
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-async function touch(page: Page) {
+type Send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x?: number, y?: number) => Promise<unknown>;
+
+async function chromiumTouch(page: Page): Promise<Send> {
   const cdp = await page.context().newCDPSession(page);
-  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+  return (type, x = 0, y = 0) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+}
+
+/** As a browser does: every event of one touch goes to the element the finger landed on. */
+function pointerTouch(page: Page): Send {
+  let at = { x: 0, y: 0 };
+  return (type, x = at.x, y = at.y) => {
+    at = { x, y };
+    return page.evaluate(
+      (e) => {
+        const held = window as unknown as { touched?: Element | null };
+        if (e.type === 'touchStart') held.touched = document.elementFromPoint(e.x, e.y);
+        const name = { touchStart: 'pointerdown', touchMove: 'pointermove', touchEnd: 'pointerup' }[e.type];
+        const init = { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: e.x, clientY: e.y };
+        held.touched?.dispatchEvent(new PointerEvent(name, { ...init, bubbles: true, cancelable: true }));
+      },
+      { type, x, y },
+    );
+  };
+}
+
+async function touch(page: Page) {
+  const chromium = page.context().browser()?.browserType().name() === 'chromium';
+  const send = chromium ? await chromiumTouch(page) : pointerTouch(page);
   const middle = async (target: Locator) => {
     const box = (await target.boundingBox())!;
     return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

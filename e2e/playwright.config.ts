@@ -28,6 +28,14 @@ export default defineConfig({
   },
   projects: [
     { name: 'web', testIgnore: /desktop\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    // The engine of Safari and the iOS app.
+    {
+      name: 'webkit',
+      testIgnore: /desktop\.spec\.ts/,
+      // Its own screenshots: WebKit draws text, date fields and dropdowns its own way.
+      snapshotPathTemplate: '{testDir}/__screenshots__/webkit/{testFileName}/{arg}{ext}',
+      use: { ...devices['Desktop Safari'] },
+    },
     { name: 'desktop', testMatch: /desktop\.spec\.ts/ },
   ],
   webServer: {
