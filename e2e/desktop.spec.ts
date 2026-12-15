@@ -413,6 +413,20 @@ test.describe('Desktop, browser, NAS and CLI', () => {
     await first.close();
   });
 
+  test('the page comes back when its process ends', async () => {
+    test.skip(process.platform !== 'darwin', 'only the Mac’s web view can be asked to end it');
+    await launch();
+    await app.request('eval', 'globalThis.before = true');
+    await app.request('crash');
+    // A page that is gone doesn't answer, so each question has a time limit.
+    const back = () =>
+      Promise.race([
+        app.request('eval', "!('before' in globalThis) && document.querySelector('button') !== null"),
+        new Promise((resolve) => setTimeout(() => resolve('no answer'), 300)),
+      ]);
+    await expect.poll(back).toBe(true);
+  });
+
   test('a check that dies leaves no app behind', async () => {
     await launch();
     app.process.stdin!.end();

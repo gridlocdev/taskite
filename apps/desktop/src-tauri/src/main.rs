@@ -33,6 +33,9 @@ use workspace::Workspaces;
 
 /// How long a closing window waits for the page to finish saving.
 const CLOSE_WAIT: Duration = Duration::from_secs(3);
+/// How long WebKit may take to put the page's last `localStorage` writes on disk (it gathers them for half a second).
+/// They are lost if the app ends first: a setting changed just before, or the copy of unsaved work.
+const STORAGE_WAIT: Duration = Duration::from_millis(1000);
 
 /// Native UI a headless run would have shown, for the checks to read instead.
 #[derive(Default, Serialize)]
@@ -279,9 +282,19 @@ fn close(window: &WebviewWindow) {
     }
 }
 
-/// Closes the window for good. One that is gone already stays gone.
+/// Closes the window for good. One that is gone already stays gone. When the app ends with it, the page's storage gets
+/// time to reach the disk first, out of sight; a Mac app that runs on needs no wait.
 fn destroy(window: &WebviewWindow) {
-    let _ = window.destroy();
+    if cfg!(target_os = "macos") && !window.state::<Desktop>().quitting.load(Ordering::SeqCst) {
+        let _ = window.destroy();
+        return;
+    }
+    let _ = window.hide();
+    let window = window.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(STORAGE_WAIT);
+        let _ = window.destroy();
+    });
 }
 
 /// Makes the window, unless there is one.
@@ -396,6 +409,8 @@ fn main() {
                 && let Some(window) = window::main(app)
             {
                 destroy(&window);
+            } else {
+                window::load_again(webview);
             }
         });
     }

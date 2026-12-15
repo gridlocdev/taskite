@@ -116,6 +116,8 @@ fn native(app: &AppHandle, op: &str, arg: &str) -> Result<Value, String> {
             window.close().map_err(failed)?;
             Ok(Value::Null)
         }
+        #[cfg(target_os = "macos")]
+        "crash" => window.with_webview(end_page).map(|()| Value::Null).map_err(failed),
         _ => Err(format!("Unknown op {op}.")),
     }
 }
@@ -194,6 +196,20 @@ fn mouse(app: &AppHandle, id: Value, arg: &str) {
     });
     if let Err(e) = asked {
         answer(&id, Err(e.to_string()));
+    }
+}
+
+/// Ends the page's process, as the system may on a busy Mac.
+#[cfg(target_os = "macos")]
+pub fn end_page(webview: tauri::webview::PlatformWebview) {
+    // SAFETY: Tauri hands over its WKWebView on the main thread, and the process is this view's own.
+    let pid: i32 = unsafe {
+        let view = &*webview.inner().cast::<objc2_web_kit::WKWebView>();
+        objc2::msg_send![view, _webProcessIdentifier]
+    };
+    // 0 and below would reach other processes.
+    if pid > 1 {
+        let _ = std::process::Command::new("/bin/kill").args(["-9", &pid.to_string()]).status();
     }
 }
 

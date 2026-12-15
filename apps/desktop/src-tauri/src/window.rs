@@ -240,6 +240,21 @@ fn check_storage<'a>(builder: Builder<'a>, folder: &std::path::Path) -> Builder<
     builder.data_directory(folder.join("WebView"))
 }
 
+/// Loads the page again after its process ended. On a very busy Mac the process may not even start: a plain reload does
+/// nothing then, since no page was loaded yet, and the window, which waits for the page, would never show.
+#[cfg(target_os = "macos")]
+pub fn load_again(webview: &tauri::Webview) {
+    let webview = webview.clone();
+    std::thread::spawn(move || {
+        // Not at once, so a process that keeps ending doesn't keep the Mac busy.
+        std::thread::sleep(Duration::from_millis(500));
+        let page = tauri::Url::parse("tauri://localhost").expect("a fixed address");
+        if let Err(e) = webview.navigate(page) {
+            eprintln!("Could not load the page again: {e}");
+        }
+    });
+}
+
 /// The page has loaded, and has any old settings with it.
 fn on_loaded(window: &WebviewWindow, maximized: bool) {
     let desktop = window.state::<Desktop>();
