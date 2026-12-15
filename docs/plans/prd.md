@@ -1,6 +1,6 @@
 # Taskite — product requirements
 
-Taskite is a to-do list for one person. It runs as a desktop app (Electron), in the browser, from a self-hosted NAS server, and as a `taskite` command line, all on the same engine and the same data file. Code cites this document as `PRD §n`.
+Taskite is a to-do list for one person. It runs as a desktop app (Tauri), in the browser, from a self-hosted NAS server, and as a `taskite` command line, all on the same engine and the same data file. Code cites this document as `PRD §n`.
 
 ## §1 Goals
 
@@ -320,15 +320,16 @@ Every action is a command in one catalog, which feeds the keyboard, the command 
 
 ## §12 Desktop
 
-- Electron, sandboxed with context isolation; the page loads from `app://taskite/`; the only native access is the `taskiteNative` bridge, which reads and writes the data file and carries menu commands. IPC is accepted only from `app://taskite/` frames. Links open in the default browser.
-- The packaged app's Electron fuses are set before it's signed: it can't be run as plain Node (`ELECTRON_RUN_AS_NODE`), it ignores `NODE_OPTIONS` and `--inspect`, it loads its code only from its `app.asar` and checks that against a hash in the binary, and `file://` pages get no extra rights (its pages come from `app://`). Cookie encryption stays off, so the app adds no Keychain item.
+- Tauri, with the web build inside, shown by the system's web view (WebKit on macOS and Linux, WebView2 on Windows). The page can't leave the app, and links (http, https, mailto) open in the default browser. The only native access is the `taskiteNative` bridge, which reads and writes the files in the data folder and carries menu commands; every workspace and attachment id is checked before it becomes a path.
+- **Coming from version 1.0**, which ran on Electron: the data folder is the same. The first start also takes over, once, the open workspace, the zoom, and edits that version could not save (§3.5), which are offered as usual.
 - The menu bar comes from the catalog (§8), with the standard app, Edit (clipboard roles) and Window menus.
-- **macOS unified toolbar:** the window has no title bar (`titleBarStyle: 'hidden'`). The traffic lights sit in the sidebar's top row, which keeps room for them and hides the app name; a strip across the top of the task view stands in for the title bar. Both drag the window; their buttons don't. In full screen the room for the lights goes. Windows and Linux keep the standard frame and menu bar.
-- Right-clicking text gets an edit menu: spelling suggestions and Learn Spelling for a misspelt word, then Cut, Copy, Paste, Select All (Copy only for selected text outside a field).
-- On close, the app waits for a pending save (at most 3 s).
-- The window's size and place are remembered.
-- `TASKITE_HEADLESS=1` renders offscreen with no window or Dock icon (for automated checks); `TASKITE_USER_DATA=<dir>` uses another data folder.
-- Packages: macOS dmg and zip (arm64 and x64, ad-hoc signed), Windows NSIS, Linux AppImage; app id `dev.gridloc.taskite`.
+- **macOS unified toolbar:** the window has no title bar . The traffic lights sit in the sidebar's top row, which keeps room for them and hides the app name; a strip across the top of the task view stands in for the title bar. Both drag the window; their buttons don't. A double-click on them does what System Settings says for title bars (zoom, minimize or nothing). In full screen the room for the lights goes. Windows and Linux keep the standard frame and menu bar.
+- Right-clicking text gets the system's edit menu: spelling for a misspelt word, Cut, Copy, Paste and, on macOS, Look Up, Translate and the like. Nowhere else does the system's menu show. Text fields underline misspelt words and never change what you type by themselves (no autocorrection, smart quotes or dashes).
+- Opening an attachment (§4.8) asks where to save it.
+- On close, the app waits for a pending save (at most 3 s). Quitting does the same, from the menu, the Dock or at log-out. On macOS the app stays open when its window closes, and the Dock brings the window back; elsewhere closing the window quits. Starting Taskite again shows the window that is open.
+- The window's size, place and zoom are remembered.
+- `--headless` or `TASKITE_HEADLESS=1` runs with no window, dialog or Dock icon, on a fresh folder (for automated checks); `TASKITE_USER_DATA=<dir>` uses another data folder.
+- Packages: macOS dmg and zip (arm64 and x64, ad-hoc signed), Windows NSIS, Linux AppImage; app id `dev.gridloc.taskite`. macOS 13 or later.
 
 ## §13 iOS
 

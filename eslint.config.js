@@ -10,10 +10,10 @@ const DEEP_IMPORTS = {
 export default tseslint.config(
   {
     ignores: [
-      'apps/desktop/legacy/**',
       '**/dist/**',
-      '**/out/**',
       '**/release/**',
+      'apps/desktop/src-tauri/gen/**',
+      'apps/desktop/src-tauri/target/**',
       '**/.types/**',
       '.types-e2e/**',
       '.e2e-*/**',
@@ -45,12 +45,31 @@ export default tseslint.config(
     },
   },
   {
+    // Runs in the desktop app's page, before its own scripts. `__HOST__` is filled in by the app.
+    files: ['apps/desktop/src-tauri/src/bridge.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        [
+          '__HOST__',
+          'addEventListener',
+          'console',
+          'document',
+          'Element',
+          'getComputedStyle',
+          'getSelection',
+          'localStorage',
+          'sessionStorage',
+        ].map((name) => [name, 'readonly']),
+      ),
+    },
+  },
+  {
     // Build scripts run in Node.
     files: ['**/scripts/**/*.mjs'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly', URL: 'readonly' } },
   },
   {
-    // The engine must stay portable: browser, worker, Node, Electron renderer. Its tests run in Node.
+    // The engine must stay portable: browser, worker, Node, the desktop app's web view. Its tests run in Node.
     files: ['packages/core/src/**/*.ts'],
     rules: {
       'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'localStorage', 'process'],

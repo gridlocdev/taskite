@@ -1,6 +1,6 @@
 # Architecture
 
-Taskite is one TypeScript code base with three hosts and a CLI. The browser, the NAS server's client and the Electron app run the same UI. The only thing that differs between them is where the files come from: `tasks.json` for the first workspace, `workspaces/<id>/tasks.json` for the others, and `workspaces.json` for the list of them (PRD §14).
+Taskite is one TypeScript code base with three hosts and a CLI. The browser, the NAS server's client and the desktop app run the same UI. The only thing that differs between them is where the files come from: `tasks.json` for the first workspace, `workspaces/<id>/tasks.json` for the others, and `workspaces.json` for the list of them (PRD §14).
 
 ```
      ┌────────────────── apps/web (Preact + signals, one Vite build) ──────────────────┐
@@ -14,7 +14,7 @@ Taskite is one TypeScript code base with three hosts and a CLI. The browser, the
      │  WorkspaceStore (workspaces.json, one TaskStore per workspace)            │
      │  TaskStore ─┬─ BrowserStore  (the browser's private file system)          │
      │             ├─ NasStore      (fetch /api/data, ETag)                      │
-     │             ├─ NativeStore   (window.taskiteNative IPC)                   │
+     │             ├─ NativeStore   (window.taskiteNative)                       │
      │             └─ MemoryStore   (tests)                                      │
      └───────────────────────────────────────┬──────────────────────────────────┘
                                              │
@@ -24,7 +24,7 @@ Taskite is one TypeScript code base with three hosts and a CLI. The browser, the
      │  workspaces (the list, names, paths)                             │
      └──────────────────────────────────────────────────────────────────┘
      ┌──────────── packages/node-files (Node) ────────────┐
-     │  readDataFile · writeDataFile (atomic, versioned)  │◄──── apps/desktop, apps/server, apps/cli
+     │  readDataFile · writeDataFile (atomic, versioned)  │◄──── apps/server, apps/cli
      └────────────────────────────────────────────────────┘
 ```
 
@@ -32,7 +32,7 @@ Taskite is one TypeScript code base with three hosts and a CLI. The browser, the
 
 - `packages/core` has no DOM and no Node APIs. ESLint rejects `window`, `document`, `localStorage` and `process` there, so the engine runs the same in a browser, the CLI and the tests.
 - `packages/ui` knows the DOM but not where the file lives: it only sees a `TaskStore`.
-- `packages/node-files` is the only code that touches the disk. The desktop app, the server and the CLI share it, so they all save the same way.
+- `packages/node-files` is how the server and the CLI touch the disk. The desktop app follows the same rules in Rust (`data_file.rs`, `workspace.rs`): the same layout, versions, lock files and atomic writes, so all three can work on one folder at once. Change a rule in both.
 - Other packages import only through `@taskite/<package>`; ESLint rejects deep imports.
 
 ## Core (`packages/core`)
@@ -86,7 +86,7 @@ stateDiagram-v2
 
 ## Web (`apps/web`)
 
-- `main.tsx` picks a store with `openStore.ts`: the native bridge in Electron, the NAS API when `/api/info` answers, else the browser's storage.
+- `main.tsx` picks a store with `openStore.ts`: the native bridge in the desktop app, the NAS API when `/api/info` answers, else the browser's storage.
 - `app/controller.ts`: the app's state as signals: the view, the chosen tasks, the open dialog, notices. It holds the open workspace's `TaskSession` and swaps it when you switch: it finishes the pending save first, and stays put if that fails.
 - `app/workspaces.ts`: `WorkspaceDirectory`, the list of workspaces as the app keeps it. Each change is one named edit, saved with a version check; on a conflict it reads the file again and applies the same edit once more.
 - `app/commands.ts`: every command. The command menu, shortcuts, the right-click menu (`TASK_MENU`), the native menu bar (`nativeMenu.ts`) and the Keyboard Shortcuts window (`shortcuts.ts`) all read it.
@@ -97,9 +97,14 @@ A `node:http` server with no framework. `GET` and `PUT /api/data` read and write
 
 ## Desktop (`apps/desktop`)
 
-- `main.ts`: one window, loading the web build from `app://taskite/`. The renderer is sandboxed with context isolation, and IPC is accepted only from that origin.
-- `preload.cts` exposes `taskiteNative`: load, save and save a copy of a workspace's tasks file (each call names the workspace, and `main` checks the id before it builds a path), write, read and clean up attached files, set the menu bar, send menu commands and full-screen changes to the page, and say whether the window uses the unified toolbar (`chrome`; macOS). `main.tsx` turns that into the `tk-unified` and `tk-fullscreen` classes on `<html>`, which the stylesheet uses for the drag regions. The channels are listed in `bridge.ts`.
-- `paths.ts`: where the data lives, and the one-time read of the old Tasks file. `menu.ts`: the menu bar from the catalog plus the standard menus, and the edit menu for right-clicked text. `windowState.ts`: the window's size and place.
+The desktop app is a small Rust program ([Tauri](https://tauri.app)) that shows the built web client in the system's web view: WebKit on macOS and Linux, WebView2 on Windows. The web client is compiled into it, and the page can't leave it; links open in the browser. The code is in `apps/desktop/src-tauri/src`:
+
+- `bridge.js` runs in the page before its own scripts and exposes `taskiteNative`: load, save and save a copy of a workspace's tasks file, write, read and clean up attached files, the list of workspaces, set the menu bar, send menu commands and full-screen changes to the page, and say whether the window uses the unified toolbar (`chrome`; macOS). `main.tsx` turns that into the `tk-unified` and `tk-fullscreen` classes on `<html>`. The bridge makes the top row drag the window, where styles mark it with `--app-region`.
+- `main.rs` has the commands behind the bridge, which are all the page can reach (it has no Tauri capabilities), and closing, quitting and coming back. `workspace.rs` checks every id the page sends before it becomes a path, and `data_file.rs` reads and writes the files.
+- `window.rs` and `window_state.rs` make the window and keep its place, size and zoom. `menu.rs` puts the platform's standard menus around the page's. `downloads.rs` asks where to save an attachment that is opened. `mac.rs` is what only macOS needs: saving before Quit from the Dock or at log-out, and spell checking without autocorrection.
+- `electron_import.rs` takes over, once, what version 1.0 kept in Chromium's storage: the open workspace, the zoom and edits it could not save.
+
+For automated checks, `--headless` (or `TASKITE_HEADLESS=1`) runs with no window or Dock icon, on a fresh folder in the system's temporary folder unless `TASKITE_USER_DATA` names one. It puts nothing on the screen: dialogs and links to open are recorded instead. Such a run doesn't take part in the rule that only one Taskite runs, so it never meets the one you have open. In a debug build it also answers requests on stdin (`checks.rs`): scripts for the page, menu items, keys, the window's state and pictures of the page. `e2e/desktopApp.ts` drives it, because Playwright can't attach to the system's web view.
 
 ## iOS (`apps/ios`)
 

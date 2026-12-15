@@ -1,10 +1,10 @@
 # Development
 
-Taskite is a TypeScript pnpm workspace. One Preact build runs in the browser, in the NAS server's client and inside the Electron app; the CLI uses the same engine. [Architecture](architecture.md) explains the layout, and the [product requirements](plans/prd.md) say exactly how everything behaves.
+Taskite is a TypeScript pnpm workspace. One Preact build runs in the browser, in the NAS server's client and inside the desktop app, a small Rust program around the system's web view ([Tauri](https://tauri.app)); the CLI uses the same engine. [Architecture](architecture.md) explains the layout, and the [product requirements](plans/prd.md) say exactly how everything behaves.
 
 ## Getting set up
 
-You need Node 22.18 or later, pnpm (through corepack) and [just](https://github.com/casey/just). Run `just` on its own to list every recipe.
+You need Node 22.18 or later, pnpm (through corepack) and [just](https://github.com/casey/just). Run `just` on its own to list every recipe. The desktop app also needs [Rust](https://rustup.rs) 1.94 or newer and [what Tauri needs on your system](https://tauri.app/start/prerequisites/).
 
 ```bash
 just setup   # corepack enable, then pnpm install
@@ -18,7 +18,7 @@ just setup   # corepack enable, then pnpm install
 | `just run-server` | The NAS server only, on http://localhost:8788, restarting when its source changes |
 | `just preview-web` | The built web client served by the NAS server, as it runs on a NAS |
 | `just run-desktop` | The desktop app in dev mode (builds the web client first) |
-| `just run-desktop-headless` | The desktop app with no window or Dock icon, on `./.headless-data`, with DevTools on port 9334 (for automated checks) |
+| `just run-desktop-headless` | The desktop app with no window or Dock icon, on `./.headless-data`, answering requests on stdin (for automated checks) |
 | `just cli <args>` | The `taskite` CLI from source, for example `just cli list upcoming` |
 
 The desktop app in dev mode uses your real tasks file. To try it on throwaway data, set `TASKITE_USER_DATA` to another folder:
@@ -30,19 +30,19 @@ TASKITE_USER_DATA=/tmp/taskite-try just run-desktop
 ## Checking your work
 
 ```bash
-just check        # everything CI runs: format, lint, typecheck, tests, build
+just check        # everything CI runs: format, lint, typecheck, tests, build, the Rust code
 just test         # the tests once (pass a file or -t "name" to narrow them)
 just test-watch   # the tests in watch mode
 just lint         # ESLint
 just typecheck    # tsc -b
-just fmt          # format every file with Prettier
+just fmt          # format every file with Prettier and cargo fmt
 just fmt-check    # check formatting without changing anything
 just fuzz         # the random-edit tests on 500 seeds (FUZZ_SEED=<n> replays one)
 just diagram      # redraw the save diagram in architecture.md from its table
 just e2e          # browser scenarios in headless Chromium (pass a file or -g "name")
-just e2e-webkit   # the same scenarios on WebKit, the engine of Safari and the iOS app
+just e2e-webkit   # the same scenarios on WebKit, the engine of the desktop app on macOS and Linux, and of the iOS app
 just e2e-update   # accept new screenshots, after looking at the diff in .e2e-results (`just e2e-update look` for one file)
-just e2e-desktop  # the built desktop app starts headless on a throwaway folder
+just e2e-desktop  # the built desktop app, headless, on throwaway folders
 just soak         # the random tests long, on new seeds from the clock: before a release, or while you're away
 just drive aria   # a quick headless look: cmd:"Go to Work" key:KeyQ type:"Buy milk" shot:after aria
 ```
@@ -77,15 +77,15 @@ just run-docker     # run it on http://localhost:8788 against ./.nas-data, witho
 ## Building and packaging the desktop app
 
 ```bash
-just build                # the web client and the desktop main process
-just build-desktop        # the desktop app only, into apps/desktop/out
+just build                # the web client and the iOS app's web content
+just build-desktop        # the desktop app for testing (a debug build, not packaged)
 just package-desktop      # a .dmg and .zip (macOS), AppImage (Linux) or installer (Windows)
-just package-desktop-dir  # an unpacked app only, faster for local testing
+just package-desktop-dir  # macOS: the .app only, faster for local testing
 just install-desktop      # macOS: package and install into /Applications
 ```
 
-- The package is signed ad hoc so it runs on Apple silicon. Swap the identity in `apps/desktop/electron-builder.yml` for a Developer ID to distribute it.
-- electron-builder sets the Electron fuses (`electronFuses` in `apps/desktop/electron-builder.yml`) before it signs the app: RunAsNode, NODE_OPTIONS and `--inspect` off, code only from `app.asar` with its integrity checked, and no extra rights for `file://` pages (nothing loads one; keep it that way, or drop `grantFileProtocolExtraPrivileges`). To check a package, read the fuses with `npx @electron/fuses read --app apps/desktop/release/mac-arm64/Taskite.app` and run `codesign --verify --deep --strict` on the app. Don't start the packaged app with `ELECTRON_RUN_AS_NODE`; to drive it, launch it with `TASKITE_HEADLESS=1`, a throwaway `TASKITE_USER_DATA` and `--remote-debugging-port`, and connect over CDP (Playwright's Electron launcher needs `--inspect`, which the fuse turns off).
+- The package is signed ad hoc so it runs on Apple silicon. Swap `signingIdentity` in `apps/desktop/src-tauri/tauri.conf.json` for a Developer ID to distribute it.
+- The release build has no developer tools, and the channel the checks use (`checks.rs`) is compiled into debug builds only. To check a package, run `codesign --verify --deep --strict` on the app.
 - `just install-desktop` moves an existing copy to the Trash first. If Taskite is running, it asks in a dialog whether to quit it; **Install and Restart** quits it the normal way (so open windows save first), installs, and opens it again, and **Cancel** stops the install.
 
 ### The app icon

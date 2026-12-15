@@ -1,12 +1,12 @@
 dist
-out
 release
+apps/desktop/src-tauri/gen
+apps/desktop/src-tauri/target
+e2e/fixtures/electron-profile
 pnpm-lock.yaml
 docs/plans/prd.md
 packages/ui/src/icons
 .types
-# The 1.x app, kept running until the rewrite replaces it.
-apps/desktop/legacy
 packages/core/test/fixtures
 .types-test
 .e2e-data

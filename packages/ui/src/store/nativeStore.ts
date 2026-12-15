@@ -44,7 +44,7 @@ export interface NativeData {
 }
 
 /**
- * The whole `window.taskiteNative` bridge: the data calls plus the window's. The desktop preload provides it
+ * The whole `window.taskiteNative` bridge: the data calls plus the window's. The desktop app provides it
  * (PRD §12), and so does the iOS app (PRD §13).
  */
 export interface TaskiteNative extends NativeData {

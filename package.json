@@ -15,7 +15,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --passWithNoTests",
     "build": "pnpm -r --filter './apps/*' run build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm --filter @taskite/desktop check"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

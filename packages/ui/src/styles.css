@@ -296,7 +296,7 @@ kbd {
 /*
  * Unified toolbar (desktop app on macOS, PRD §12): the window has no title bar. The sidebar's top row
  * makes room for the traffic lights, and a strip across the top of the task view stands in for the
- * title bar. Both drag the window; anything clickable in them opts out.
+ * title bar. Both drag the window; anything clickable in them opts out. The desktop app reads `--app-region`.
  */
 .tk-unified {
   --tk-titlebar: 52px;
@@ -304,7 +304,7 @@ kbd {
 .tk-unified .tk-sidebar-top {
   min-height: var(--tk-titlebar);
   padding: 0 12px 0 84px;
-  -webkit-app-region: drag;
+  --app-region: drag;
 }
 .tk-unified .tk-app-name {
   visibility: hidden;
@@ -324,13 +324,13 @@ kbd {
   height: var(--tk-titlebar);
   margin-bottom: calc(-1 * var(--tk-titlebar));
   background: var(--tk-bg);
-  -webkit-app-region: drag;
+  --app-region: drag;
 }
 .tk-unified .tk-main-inner {
   padding-top: var(--tk-titlebar);
 }
 .tk-unified :is(button, input, select, textarea, a, [role='menu'], [role='dialog']) {
-  -webkit-app-region: no-drag;
+  --app-region: no-drag;
 }
 /* The open workspace, its own row under the top one (PRD §14.2). */
 .tk-workspace-switcher {

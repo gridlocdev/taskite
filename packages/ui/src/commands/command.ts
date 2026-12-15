@@ -236,7 +236,7 @@ export function inOrder(needle: string, hay: string): boolean {
   return true;
 }
 
-/** One item of the desktop menu bar, as the Electron main process builds it (PRD §8). */
+/** One item of the desktop menu bar, as the desktop app builds it (PRD §8). */
 export type NativeMenuItem =
   | { readonly type: 'separator' }
   | { readonly role: string; readonly label?: string }

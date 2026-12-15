@@ -33,11 +33,11 @@ preview-web: build-web
     mkdir -p "{{ nas_data }}"
     TASKITE_DATA="{{ nas_data }}" TASKITE_STATIC="{{ justfile_directory() }}/apps/web/dist" node apps/server/src/main.ts
 
-# Desktop app with no window or Dock icon, on throwaway data, for automated checks (DevTools port 9334).
+# Desktop app with no window or Dock icon, on throwaway data. It answers requests on stdin (docs/development.md).
 [group('run')]
 run-desktop-headless dir=(justfile_directory() / ".headless-data"): build-desktop
     mkdir -p "{{ dir }}"
-    cd apps/desktop && TASKITE_HEADLESS=1 TASKITE_USER_DATA="{{ dir }}" pnpm exec electron . --remote-debugging-port=9334
+    TASKITE_USER_DATA="{{ dir }}" apps/desktop/src-tauri/target/debug/taskite --headless
 
 # Run the taskite CLI from source (paths resolve from where you run it; quoting is kept).
 [group('run')]
@@ -63,17 +63,17 @@ build-web:
 icons:
     apps/desktop/scripts/make-icons.sh
 
-# Build the desktop app's main process and copy the web client into apps/desktop/out.
+# Build the desktop app for testing, with the web client inside (a debug build, not packaged).
 [group('build')]
 build-desktop: build-web
-    pnpm --filter @taskite/desktop build
+    pnpm --filter @taskite/desktop build:debug
 
 # Package the desktop app for this OS into apps/desktop/release (.dmg and .zip on macOS).
 [group('build')]
 package-desktop: build-web
     pnpm --filter @taskite/desktop package
 
-# Package an unpacked app only (faster; for local testing).
+# Package the .app only (macOS, faster; for local testing).
 [group('build')]
 package-desktop-dir: build-web
     pnpm --filter @taskite/desktop package --dir
@@ -152,7 +152,7 @@ run-docker tag="taskite:latest":
 
 # ── Quality ───────────────────────────────────────────────────────────────
 
-# Everything CI checks: format, lint, typecheck, tests, build.
+# Everything CI checks: format, lint, typecheck, tests, build, and the desktop app's Rust code.
 [group('quality')]
 check:
     pnpm check
@@ -183,7 +183,7 @@ fuzz runs="500":
 e2e *args: build-web
     pnpm exec playwright test -c e2e/playwright.config.ts --project=web "$@"
 
-# The same scenarios on WebKit, the engine of Safari and the iOS app.
+# The same scenarios on WebKit, the engine of the desktop app on macOS and Linux, and of the iOS app.
 [group('quality')]
 [positional-arguments]
 e2e-webkit *args: build-web
@@ -217,7 +217,7 @@ soak runs="1000": build-web
     FUZZ_RUNS=25 FUZZ_SEED_BASE=$base pnpm exec playwright test -c e2e/playwright.config.ts --project=web -g random --output=".e2e-soak/$base" || status=1
     exit $status
 
-# Desktop smoke test: the built Electron app, headless, with a throwaway data folder.
+# Desktop checks: the built app, headless, with a throwaway data folder.
 [group('quality')]
 e2e-desktop: build-desktop
     pnpm exec playwright test -c e2e/playwright.config.ts --project=desktop
@@ -246,6 +246,7 @@ typecheck:
 [group('quality')]
 fmt:
     pnpm format
+    cd apps/desktop/src-tauri && cargo fmt
 
 # Check formatting without changing anything.
 [group('quality')]
@@ -263,7 +264,7 @@ setup:
 # Remove build output.
 [group('housekeeping')]
 clean:
-    rm -rf apps/web/dist apps/ios/dist apps/ios/www apps/desktop/out "{{ release }}" apps/desktop/node_modules/.cache/taskite-dev
+    rm -rf apps/web/dist apps/ios/dist apps/ios/www apps/desktop/src-tauri/target "{{ release }}" .headless-data
     find . -name '*.tsbuildinfo' -not -path '*/node_modules/*' -delete
     rm -rf .e2e-data .e2e-results .e2e-report .e2e-soak .types-e2e
 

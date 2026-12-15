@@ -1,6 +1,6 @@
 /**
  * Buttons that take the keyboard everywhere (PRD §7, §8). Chromium and Firefox focus a button on a click and stop on
- * it with Tab. Safari does neither unless the element has a `tabindex`, so every button gets one.
+ * it with Tab. Safari, and the Mac app, do neither unless the element has a `tabindex`, so every button gets one.
  * The choices in a dialog need none: the dialog moves Tab itself (`trapTab`).
  */
 import { options, type VNode } from 'preact';

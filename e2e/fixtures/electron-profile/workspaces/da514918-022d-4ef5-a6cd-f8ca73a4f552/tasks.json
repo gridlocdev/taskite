@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "projects": [
+    {
+      "id": "inbox",
+      "name": "Inbox",
+      "color": "gray"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "c49d614d-6adc-4ad4-9725-97f6ed8fead0",
+      "title": "Draw the map",
+      "description": "",
+      "projectId": "inbox",
+      "parentId": null,
+      "labels": [],
+      "priority": 4,
+      "due": null,
+      "recurrence": null,
+      "completed": false,
+      "completedAt": null,
+      "createdAt": 1797308202752,
+      "order": 0,
+      "deletedAt": null
+    }
+  ],
+  "settings": {
+    "theme": "auto",
+    "lastView": {
+      "type": "project",
+      "id": "inbox"
+    }
+  }
+}

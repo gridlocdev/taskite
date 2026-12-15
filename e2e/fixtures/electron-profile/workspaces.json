@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "workspaces": [
+    {
+      "id": "main",
+      "name": "Tasks"
+    },
+    {
+      "id": "da514918-022d-4ef5-a6cd-f8ca73a4f552",
+      "name": "Games"
+    }
+  ]
+}

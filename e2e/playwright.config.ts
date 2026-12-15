@@ -28,7 +28,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'web', testIgnore: /desktop\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    // The engine of Safari and the iOS app.
+    // The desktop app's engine on macOS (WKWebView) and Linux (WebKitGTK), and the iOS app's.
     {
       name: 'webkit',
       testIgnore: /desktop\.spec\.ts/,

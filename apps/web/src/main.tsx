@@ -84,7 +84,7 @@ async function start(): Promise<void> {
     document.title = app.windowTitle.value;
   });
   // Saves still waiting when the tab closes are kept by the recovery snapshot; ask the browser to wait.
-  // Not in the desktop app: Electron shows no prompt for this and the window would just refuse to close.
+  // Not in the desktop app: it asks the page to save before it closes.
   // It closes through onCloseRequested below, which saves first.
   if (!native)
     addEventListener('beforeunload', (e) => {

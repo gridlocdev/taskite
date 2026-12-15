@@ -4,7 +4,7 @@ You can use Taskite online, run it as a desktop app, on a NAS with Docker, from 
 
 ## What you need
 
-- For the desktop app: macOS (Apple silicon or Intel), Windows or Linux.
+- For the desktop app: macOS 13 or later (Apple silicon or Intel), Windows or Linux.
 - For the NAS: Docker.
 - For running from source and the command line: Node 22.18 or later, pnpm (through `corepack enable`) and [just](https://github.com/casey/just).
 
