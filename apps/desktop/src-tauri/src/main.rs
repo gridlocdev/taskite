@@ -372,10 +372,10 @@ fn on_run_event(app: &AppHandle, event: RunEvent) {
     let desktop = app.state::<Desktop>();
     match event {
         // `code` is None when the last window closed.
-        RunEvent::ExitRequested { code: None, api, .. } => {
-            if desktop.outlives_window.load(Ordering::SeqCst) && !desktop.quitting.load(Ordering::SeqCst) {
-                api.prevent_exit();
-            }
+        RunEvent::ExitRequested { code: None, api, .. }
+            if desktop.outlives_window.load(Ordering::SeqCst) && !desktop.quitting.load(Ordering::SeqCst) =>
+        {
+            api.prevent_exit();
         }
         #[cfg(target_os = "macos")]
         RunEvent::Reopen { .. } => come_back(app),

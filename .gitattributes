@@ -1,0 +1,2 @@
+# Every text file is checked out with LF line endings on every system, as Prettier and the tests expect.
+* text=auto eol=lf
