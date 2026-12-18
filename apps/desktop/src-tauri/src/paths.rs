@@ -96,15 +96,22 @@ mod tests {
 
         let check = paths(&[], true);
         assert_eq!(check, DataPaths { folder: "/temp/run".into(), overridden: true, legacy_file: None });
-        let given = paths(&[("TASKITE_USER_DATA", "/profile")], false);
-        assert_eq!(given, DataPaths { folder: "/profile".into(), overridden: true, legacy_file: None });
+        // Absolute on every system: on Windows "/profile" has no drive and would gain the current one.
+        let profile = std::env::temp_dir().join("profile");
+        let given = paths(&[("TASKITE_USER_DATA", profile.to_str().unwrap())], false);
+        assert_eq!(given, DataPaths { folder: profile, overridden: true, legacy_file: None });
     }
 
     #[test]
     fn a_check_may_name_an_old_file_on_purpose() {
-        let vars = env(&[("TASKITE_USER_DATA", "/profile"), ("TASKITE_LEGACY_FILE", "/old/tasks.json")]);
+        let temp = std::env::temp_dir();
+        let (profile, old) = (temp.join("profile"), temp.join("old").join("tasks.json"));
+        let vars = env(&[
+            ("TASKITE_USER_DATA", profile.to_str().unwrap()),
+            ("TASKITE_LEGACY_FILE", old.to_str().unwrap()),
+        ]);
         let paths = data_paths(&vars, true, Path::new("/config"), || unreachable!());
-        assert_eq!(paths.legacy_file.as_deref(), Some(Path::new("/old/tasks.json")));
+        assert_eq!(paths.legacy_file, Some(old));
     }
 
     #[test]

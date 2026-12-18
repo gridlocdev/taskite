@@ -267,9 +267,11 @@ describe('taskite', () => {
   it('finds the desktop file on each system, and --file wins', () => {
     const base = { env: {}, home: '/h' };
     expect(desktopFile({ ...base, platform: 'darwin' })).toBe(
-      '/h/Library/Application Support/Taskite/tasks.json',
+      path.join('/h', 'Library', 'Application Support', 'Taskite', 'tasks.json'),
     );
-    expect(desktopFile({ ...base, platform: 'linux' })).toBe('/h/.config/Taskite/tasks.json');
+    expect(desktopFile({ ...base, platform: 'linux' })).toBe(
+      path.join('/h', '.config', 'Taskite', 'tasks.json'),
+    );
     expect(desktopFile({ env: { APPDATA: 'C:/AD' }, home: '/h', platform: 'win32' })).toBe(
       path.join('C:/AD', 'Taskite', 'tasks.json'),
     );

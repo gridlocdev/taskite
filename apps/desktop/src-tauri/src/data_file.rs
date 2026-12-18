@@ -268,8 +268,10 @@ mod tests {
         let temp = temp_dir();
         let file = temp.path().join("tasks.json");
         write(&file, "one", None).unwrap();
+        // The crashed program's handle is closed: Windows can refuse to replace a file that is still open.
         let held = File::create(temp.path().join(".tasks.json.lock")).unwrap();
         held.set_modified(SystemTime::now() - Duration::from_secs(60)).unwrap();
+        drop(held);
         assert!(matches!(write(&file, "two", Some(&version_of("one"))).unwrap(), Saved::Version(_)));
         assert_eq!(names(temp.path()), ["tasks.json"]);
     }
