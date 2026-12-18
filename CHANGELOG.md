@@ -20,7 +20,7 @@
 - **⌘↵ in Settings.** `⌘↵` (`Ctrl+Enter` on Windows and Linux) now closes Settings too, as it already saved and closed the task editor and the project, label, section, workspace, due date, automations and sign-in dialogs from any field in them.
 - **Dates in words in the task editor.** Choose **In words** for the due date field in Settings to see "Today", "Tomorrow" or "Fri, Jan 15" instead of the system's date box, and type a date the way you would in Quick Add (`fri`, `next week`, `jan 5`). The calendar button, or `↓` in the field, opens a month calendar. **System**, the browser's own date box, stays the default.
 - **You can always see where the keyboard is.** The task you're on has a ring of the theme's own colour (or its tint, when it's the only one chosen), menus mark the item you're on, and the browser's own focus outline is gone. After a click, a menu, a dialog or a command, the keyboard is back on the task you see marked.
-- **A much smaller desktop app that uses less memory.** The Mac app is about 4 MB instead of 259 MB and takes less than half the memory, because it uses the system's web view instead of bringing its own browser. Your tasks, zoom, window position and any edits that weren't saved carry over. It needs macOS 13 or later.
+- **A much smaller desktop app that uses less memory.** The Mac app is about 4 MB instead of 259 MB and takes less than half the memory, because it uses the system's web view instead of bringing its own browser. Your tasks, zoom, window position and any edits that weren't saved carry over. On a Mac it needs macOS 15.4 or later.
 
 ### Bugs fixed
 
