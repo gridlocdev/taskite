@@ -329,7 +329,7 @@ Every action is a command in one catalog, which feeds the keyboard, the command 
 - On close, the app waits for a pending save (at most 3 s). Quitting does the same, from the menu, the Dock or at log-out. On macOS the app stays open when its window closes, and the Dock brings the window back; elsewhere closing the window quits. Starting Taskite again shows the window that is open.
 - The window's size, place and zoom are remembered.
 - `--headless` or `TASKITE_HEADLESS=1` runs with no window, dialog or Dock icon, on a fresh folder (for automated checks); `TASKITE_USER_DATA=<dir>` uses another data folder.
-- Packages: macOS dmg and zip (arm64 and x64, ad-hoc signed), Windows NSIS, Linux AppImage; app id `dev.gridloc.taskite`. macOS 13 or later.
+- Packages: macOS dmg and zip (arm64 and x64, ad-hoc signed), Windows NSIS, Linux AppImage; app id `dev.gridloc.taskite`. macOS 15.4 or later.
 
 ## §13 iOS
 
